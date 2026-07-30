@@ -1,5 +1,6 @@
 //imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import axios from "axios"
 import './App.css'
 
 function App() {
@@ -8,12 +9,28 @@ function App() {
 
 
 
-  const [tasklist, setTasklist] = useState([
-    { id: 1, descricao: "Revisar HTML Semantico" },
-    { id: 2, descricao: "Revisar ReactJS" },
-    { id: 3, descricao: "Revisar ReactJS" },
-    { id: 4, descricao: "Estudar React Native" },
-  ])
+  const [tasklist, setTasklist] = useState([]);
+
+  const getTaks = () => {
+    try {
+      const APIReturn = axios.get("http://localhost:3000/taskpoint")
+      const dataAPI = APIReturn.data
+      setTasklist(dataAPI)
+    } catch (error) {
+      alert("Erro ao carregar os dados")
+      console.log(error);
+    }
+  }
+
+  const createTaks = () => {}
+
+  const putTaks = () => {}
+
+  const deleteTaks = () => {}
+
+  useEffect(()=>{
+    getTaks()
+  }, [])
 
   return (
     <>
