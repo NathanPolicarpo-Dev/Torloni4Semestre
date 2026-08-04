@@ -4,16 +4,16 @@ import axios from "axios"
 import './App.css'
 
 function App() {
-  //states e variaveis
-  //funcoes e effects
-
-
 
   const [tasklist, setTasklist] = useState([]);
 
-  const getTaks = () => {
+  const [taskValue, setTaskValue,] = useState("")
+  const [editMode, setEditMode,] = useState("false")
+  const [idToEdit, setIdToEdit,] = useState(0)
+
+  const getTaks = async () => {
     try {
-      const APIReturn = axios.get("http://localhost:3000/taskpoint")
+      const APIReturn = await axios.get("http://localhost:3000/taskpoint")
       const dataAPI = APIReturn.data
       setTasklist(dataAPI)
     } catch (error) {
@@ -22,13 +22,50 @@ function App() {
     }
   }
 
-  const createTaks = () => {}
+  const createTask = async (e) => {
+    e.preventDefault()// parar/capturar o evento do formulario`
 
-  const putTaks = () => {}
+    if (taskValue.trim().lenght == 0) {
+      alert("preencha o texto da tarefa");
+    }
 
-  const deleteTaks = () => {}
+    try {
+      const APIREturn = await axios.post("http://localhost:3000/taskpoint", {
+        descricao: taskValue,
+      })
+      alert("Tarefa cadastrada!");
+      getTaks();
+    } catch (error) {
+      alert("Erro ao cadastrar!")
+      console.log("Error")
+    }
 
-  useEffect(()=>{
+
+  }
+
+  const putTask = (item) => {
+    setEditMode(item.descricao)
+    setEditMode(true)
+    setIdToEdit(taskItem.id)
+   }
+
+  const confirmputTask = () => { }
+
+  const deleteTask = async (taskItem) => {
+
+    const querApagar = confirm(`Quer realmente'' `)
+
+    if (!querApagar) return false
+
+    try {
+      await axios.post(`http://localhost:3000/ ${taskItem.id}`)
+      alert("Registro apagado com sucesso!")
+    } catch (error) {
+
+    }
+  }
+
+  useEffect(() => {
     getTaks()
   }, [])
 
@@ -39,11 +76,15 @@ function App() {
       </header>
 
       <main className='body-section'>
-        <form className='cad-task'>
+        <form className='cad-task' onSubmit={createTask}>
           <input
             type="text"
             className='cad-task__entry'
             placeholder='Adicione uma tarefa'
+            value={taskValue}
+            onChange={(e) => {
+              setTaskValue(e.target.value)
+            }}
           />
           <button className='cad-task__btn-confirm'>Adicione</button>
         </form>
@@ -51,18 +92,18 @@ function App() {
         <section className='cardlist'>
 
           {
-            tasklist.map(task => {
-              return (
-                <article className='cardtask' key={task.id}>
-                  <p className='cardtask__task-text'>Estudar propriedades em React</p>
-                  <div className='cardtask__icon-box'>
-                    <div className='cardlist__icon'></div>
-                    <div className='cardlist__icon'></div>
+            tasklist.map((task) => (
 
-                  </div>
-                </article>
-              )
-            })
+              <article className='cardtask' key={task.id}>
+                <p className='cardtask__task-text'>Estudar propriedades em React</p>
+                <div className='cardtask__icon-box'>
+                  <div className='cardlist__icon'></div>
+                  <div className='cardlist__icon'></div>
+
+                </div>
+              </article>
+
+            ))
           }
 
 
